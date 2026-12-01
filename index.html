@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#725c3f" />
+    <meta name="description" content="Une démonstration d’animation pour Cookiez’Annou, avec ses vraies photos de cookies." />
+    <title>Cookiez’Annou — Cookies généreux</title>
+    <link rel="preload" href="assets/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/cookie-hero-v2-poster.webp" as="image" fetchpriority="high" />
+    <link rel="stylesheet" href="style.css?v=20261201-2" />
+    <script src="app.js?v=20261201-2" defer></script>
+  </head>
+  <body>
+    <div class="announcement">Livraison offerte dès 40 DT</div>
+    <header class="site-header">
+      <button class="icon-button menu-button" type="button" id="menu-button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="site-menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+      </button>
+      <a class="brand" href="#" aria-label="Cookiez’Annou, accueil">
+        <img src="assets/logo.webp" alt="" width="44" height="44" />
+        <span><strong>Cookiez’Annou</strong><small>Cookies à Tunis</small></span>
+      </a>
+      <a class="cart-button" href="https://cookiezannou.com/catalogue" aria-label="Voir le catalogue et commander">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Zm3 0V5a3 3 0 0 1 6 0v2M9 11v2m6-2v2" /></svg>
+      </a>
+    </header>
+    <nav class="site-menu" id="site-menu" aria-label="Menu principal" hidden>
+      <a href="#">Accueil</a>
+      <a href="#animation">Découvrir l’animation</a>
+      <a href="#cookies">Nos cookies</a>
+      <a href="https://cookiezannou.com/catalogue">Commander sur le site</a>
+    </nav>
+    <div class="delivery-row"><span>Livraison · Ariana Ville</span><a href="https://cookiezannou.com/">Modifier</a></div>
+
+    <main id="accueil">
+      <div class="hero-story" id="animation">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-media" aria-hidden="true">
+            <video id="cookie-video" data-src="assets/cookie-hero-v2-60.mp4" poster="assets/cookie-hero-v2-poster.webp"
+              width="720" height="1280" preload="auto" muted playsinline></video>
+          </div>
+          <h1 id="hero-title"><span class="title-line">Cookies</span> <span class="title-line">généreux.</span> <span class="title-line title-line--accent">Vraiment</span> <span class="title-line title-line--accent">généreux.</span></h1>
+          <p class="hero-tagline"><span>Fondants au cœur,</span> <span>préparés chaque jour</span> <span>et disponibles en retrait</span> <span>ou en livraison à Tunis.</span></p>
+          <div class="hero-actions">
+            <a class="button-primary" href="https://cookiezannou.com/catalogue">Commander maintenant <span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+      </div>
+
+      <section class="order-summary" aria-label="Votre commande">
+        <span class="truck-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h10v10H3V6Zm10 3h4l3 3v4h-7V9ZM6 18a2 2 0 1 0 4 0m6 0a2 2 0 1 0 4 0M3 16v2h3m4 0h6" /></svg></span>
+        <span class="order-copy"><small>Votre commande</small><strong>Livraison · Ariana Ville</strong></span>
+        <a href="https://cookiezannou.com/">Modifier</a>
+      </section>
+
+      <section class="section-intro">
+        <h2>Choisissez votre envie</h2>
+        <p>Découvrez nos cookies sous un autre angle.</p>
+      </section>
+
+      <section class="catalogue-preview" id="cookies">
+        <div class="section-heading"><h2>Nos cookies NYC</h2><a href="https://cookiezannou.com/catalogue">Voir tout <span aria-hidden="true">→</span></a></div>
+        <div class="product-grid">
+          <a class="product-card" href="https://cookiezannou.com/catalogue"><img src="assets/cookie-01.webp" alt="Cookies Bueno" loading="lazy" /><span>Cookies Bueno</span></a>
+          <a class="product-card" href="https://cookiezannou.com/catalogue"><img src="assets/cookie-02.webp" alt="Cookies Ferrero" loading="lazy" /><span>Cookies Ferrero</span></a>
+          <a class="product-card" href="https://cookiezannou.com/catalogue"><img src="assets/cookie-09.webp" alt="Cookies Pistachio" loading="lazy" /><span>Cookies Pistachio</span></a>
+          <a class="product-card" href="https://cookiezannou.com/catalogue"><img src="assets/cookie-10.jpg" alt="Cookies Red Pistachio" loading="lazy" /><span>Cookies Red Pistachio</span></a>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer"><img src="assets/logo.webp" alt="" width="52" height="52" /><strong>Cookiez’Annou</strong><span>Made with love</span></footer>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+# Publish only the files used by this preview.
+assets/*
+!assets/bricolage.woff2
+!assets/manrope.woff2
+!assets/logo.webp
+!assets/catalogue-source.json
+!assets/cookie-hero-v2-60.mp4
+!assets/cookie-hero-v2-poster.webp
+!assets/cookie-01.webp
+!assets/cookie-02.webp
+!assets/cookie-09.webp
+!assets/cookie-10.jpg
+reference-*.png

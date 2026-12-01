@@ -1,0 +1,72 @@
+[
+  {
+    "name": "Cookies Bueno",
+    "file": "assets/cookie-01.webp",
+    "source": "https://api.cookiezannou.com/media/2026/17d255f818e1b9209bfafed0b2607caa5b735016.webp"
+  },
+  {
+    "name": "Cookies Ferrero",
+    "file": "assets/cookie-02.webp",
+    "source": "https://api.cookiezannou.com/media/2026/de393bd9e857292488c97cb4495a864bd8238e7a.webp"
+  },
+  {
+    "name": "Cookies RedVelvet",
+    "file": "assets/cookie-03.jpg",
+    "source": "https://api.cookiezannou.com/media/2026/bcf2f2ec10bbaf001ac0fc5d0f717533cb0ef4ae.jpg"
+  },
+  {
+    "name": "Cookies Original",
+    "file": "assets/cookie-04.jpg",
+    "source": "https://api.cookiezannou.com/media/2026/61861f155ba206cf50986bb1bb3eaced0219afee.jpg"
+  },
+  {
+    "name": "Cookies Snickers",
+    "file": "assets/cookie-05.jpg",
+    "source": "https://api.cookiezannou.com/media/2026/5a15aaf92a1a7797a9a98eab4b6540b255e6dc93.jpg"
+  },
+  {
+    "name": "Cookies Amande truffle",
+    "file": "assets/cookie-06.jpg",
+    "source": "https://api.cookiezannou.com/media/2026/1a6b8a76032c2db5a06f0d7af4e496b66fe66a5a.jpg"
+  },
+  {
+    "name": "Cookies Chocoholic",
+    "file": "assets/cookie-07.jpg",
+    "source": "https://api.cookiezannou.com/media/2026/b6fac2e5c7272d504ac845ce4b854ddbaca23abe.jpg"
+  },
+  {
+    "name": "Cookies Noisette",
+    "file": "assets/cookie-08.jpg",
+    "source": "https://api.cookiezannou.com/media/2026/05620442ee7954d418e5821940befb3b234f08db.jpg"
+  },
+  {
+    "name": "Cookies Pistachio",
+    "file": "assets/cookie-09.webp",
+    "source": "https://api.cookiezannou.com/media/2026/868f9dc412f5660302023318db0e221588b88dfc.webp"
+  },
+  {
+    "name": "Cookies Red Pistachio",
+    "file": "assets/cookie-10.jpg",
+    "source": "https://api.cookiezannou.com/media/2026/3929886c6b7e0d95d9fabcbcbe8b041ed6b0c01e.jpg"
+  },
+  {
+    "name": "Cookies Spéculoos",
+    "file": "assets/cookie-11.jpg",
+    "source": "https://api.cookiezannou.com/media/2026/b95cf7e2098b8f9bf04a94bd66a27bcfe72ea590.jpg"
+  },
+  {
+    "name": "Cookies Kuneffa",
+    "file": "assets/cookie-12.webp",
+    "source": "https://api.cookiezannou.com/media/2026/e4e977b1537ee0050105b5cec4ad3fdd0ea18985.webp"
+  },
+  {
+    "name": "Cookies Back to Black",
+    "file": "assets/cookie-13.jpg",
+    "source": "https://api.cookiezannou.com/media/2026/99c382ddb794489cea3d45bc59745ec2d48d886f.jpg"
+  },
+  {
+    "name": "Cookies Framboise",
+    "file": "assets/cookie-14.webp",
+    "source": "https://api.cookiezannou.com/media/2026/61f1041d0150be99729c878bf8bb90d6f08ce0e3.webp"
+  }
+]
