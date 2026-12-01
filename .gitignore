@@ -4,7 +4,8 @@ assets/*
 !assets/manrope.woff2
 !assets/logo.webp
 !assets/catalogue-source.json
-!assets/cookie-hero-v2-60.mp4
+!assets/cookie-hero-forward.mp4
+!assets/cookie-hero-reverse.mp4
 !assets/cookie-hero-v2-poster.webp
 !assets/cookie-01.webp
 !assets/cookie-02.webp

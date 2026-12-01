@@ -1,6 +1,7 @@
 const story = document.querySelector('.hero-story');
 const hero = document.querySelector('.hero');
 const video = document.getElementById('cookie-video');
+const reverseVideo = document.getElementById('cookie-reverse');
 const title = document.getElementById('hero-title');
 const titleLines = [...title.querySelectorAll('.title-line')];
 const tagline = document.querySelector('.hero-tagline');
@@ -20,6 +21,10 @@ let settledStep = 0;
 let stepsInitialized = false;
 let touchStartY = null;
 let touchHandled = false;
+let activeVideo = video;
+let transitionId = 0;
+let transitionPending = false;
+let reversePrefetchStarted = false;
 
 const clamp01 = value => Math.min(1, Math.max(0, value));
 const smoothstep = value => {
@@ -55,44 +60,134 @@ function measure() {
   queueFrame();
 }
 
-function seekFromScroll() {
+function renderFromScroll() {
   frameRequest = 0;
-  const progress = clamp01(window.scrollY / endScroll);
-  updateCopy(progress);
-  if (!Number.isFinite(video.duration) || video.seeking) return;
-
-  const lastFrame = Math.max(0, Math.round(video.duration * frameRate) - 1);
-  const frame = Math.round(clamp01(progress / 0.82) * lastFrame);
-
-  // Seek inside the target frame, including when scrolling back from the end.
-  const time = frame === 0 ? 0 : (frame + 0.5) / frameRate;
-  if (Math.abs(video.currentTime - time) >= 0.5 / frameRate) {
-    video.currentTime = time;
-  }
+  updateCopy(clamp01(window.scrollY / endScroll));
 }
 
 function queueFrame() {
-  if (!frameRequest) frameRequest = requestAnimationFrame(seekFromScroll);
+  if (!frameRequest) frameRequest = requestAnimationFrame(renderFromScroll);
 }
 
-function animateToStep(step) {
+function chapterTime(step, lastFrame) {
+  return lastFrame * clamp01((step / storySteps) / 0.82);
+}
+
+function waitForMedia(media, eventName) {
+  return new Promise((resolve, reject) => {
+    const cleanup = () => {
+      clearTimeout(timeout);
+      media.removeEventListener(eventName, onReady);
+      media.removeEventListener('error', onError);
+    };
+    const onReady = () => { cleanup(); resolve(); };
+    const onError = () => { cleanup(); reject(new Error(`${media.id} could not load`)); };
+    const timeout = setTimeout(() => {
+      cleanup();
+      reject(new Error(`${media.id} timed out waiting for ${eventName}`));
+    }, 12000);
+    media.addEventListener(eventName, onReady);
+    media.addEventListener('error', onError);
+  });
+}
+
+async function positionClip(media, time) {
+  if (media.readyState < 1) await waitForMedia(media, 'loadedmetadata');
+  if (Math.abs(media.currentTime - time) > 1 / 120) {
+    const seeked = waitForMedia(media, 'seeked');
+    media.currentTime = time;
+    await seeked;
+  }
+  if (media.readyState < 2) await waitForMedia(media, 'loadeddata');
+}
+
+function showClip(media) {
+  if (activeVideo === media) return;
+  activeVideo.classList.remove('is-active');
+  media.classList.add('is-active');
+  activeVideo = media;
+}
+
+function animateToStep(step, media, stopTime, token) {
   const from = window.scrollY;
   const to = endScroll * step / storySteps;
   const startedAt = performance.now();
 
   if (scrollTween) cancelAnimationFrame(scrollTween);
   const tick = now => {
+    if (token !== transitionId) return;
     const progress = smoothstep((now - startedAt) / stepDuration);
     window.scrollTo(0, from + (to - from) * progress);
+    if (media && !media.paused && media.currentTime >= stopTime - 1 / frameRate) media.pause();
     if (progress < 1) {
       scrollTween = requestAnimationFrame(tick);
     } else {
       scrollTween = 0;
       settledStep = step;
       window.scrollTo(0, to);
+      if (media) {
+        media.pause();
+        if (Math.abs(media.currentTime - stopTime) > 1 / 120) media.currentTime = stopTime;
+      } else if (video.readyState >= 1) {
+        video.currentTime = chapterTime(step, video.duration - 1 / frameRate);
+        showClip(video);
+      }
     }
   };
   scrollTween = requestAnimationFrame(tick);
+}
+
+async function playStep(fromStep, toStep) {
+  const token = ++transitionId;
+  transitionPending = true;
+  gestureLockUntil = Infinity;
+  const forward = toStep > fromStep;
+  const media = forward ? video : reverseVideo;
+  activeVideo.pause();
+
+  try {
+    if (video.readyState < 1) await waitForMedia(video, 'loadedmetadata');
+    if (media.readyState < 1) await waitForMedia(media, 'loadedmetadata');
+    const lastFrame = Math.min(video.duration, media.duration) - 1 / frameRate;
+    const startTime = forward ? chapterTime(fromStep, lastFrame) : lastFrame - chapterTime(fromStep, lastFrame);
+    const stopTime = forward ? chapterTime(toStep, lastFrame) : lastFrame - chapterTime(toStep, lastFrame);
+    await positionClip(media, startTime);
+    if (token !== transitionId) return;
+
+    showClip(media);
+    media.playbackRate = Math.max(0.65, Math.abs(stopTime - startTime) / (stepDuration / 1000));
+    await media.play();
+    if (token !== transitionId) { media.pause(); return; }
+
+    if (forward && !reversePrefetchStarted) {
+      reversePrefetchStarted = true;
+      reverseVideo.preload = 'auto';
+      reverseVideo.load();
+    }
+    transitionPending = false;
+    gestureLockUntil = performance.now() + stepDuration + 320;
+    animateToStep(toStep, media, stopTime, token);
+  } catch (error) {
+    if (token !== transitionId) return;
+    console.warn('Cookie clip playback was unavailable:', error);
+    transitionPending = false;
+    gestureLockUntil = performance.now() + stepDuration + 320;
+    animateToStep(toStep, null, 0, token);
+  }
+}
+
+function cancelStep(step) {
+  transitionId += 1;
+  transitionPending = false;
+  if (scrollTween) cancelAnimationFrame(scrollTween);
+  scrollTween = 0;
+  gestureLockUntil = 0;
+  settledStep = step;
+  video.pause();
+  reverseVideo.pause();
+  showClip(video);
+  if (video.readyState >= 1) video.currentTime = chapterTime(step, video.duration - 1 / frameRate);
+  queueFrame();
 }
 
 function advanceStory(direction, distance = 0) {
@@ -101,7 +196,7 @@ function advanceStory(direction, distance = 0) {
   const nearStory = position <= endScroll + 2;
 
   // Consume momentum from the same gesture, including at the final step.
-  if (nearStory && (scrollTween || performance.now() < gestureLockUntil)) return true;
+  if (nearStory && (transitionPending || scrollTween || performance.now() < gestureLockUntil)) return true;
 
   const enteringFromBelow = direction < 0 && position > endScroll && position + distance <= endScroll;
   const inStory = direction > 0
@@ -113,8 +208,7 @@ function advanceStory(direction, distance = 0) {
   const nextStep = Math.min(storySteps, Math.max(0, currentStep + direction));
   if (nextStep === currentStep) return false;
 
-  gestureLockUntil = performance.now() + stepDuration + 320;
-  animateToStep(nextStep);
+  playStep(currentStep, nextStep);
   return true;
 }
 
@@ -172,10 +266,7 @@ window.addEventListener('touchcancel', () => { touchStartY = null; touchHandled 
 window.addEventListener('keydown', event => {
   if (event.target instanceof Element && event.target.closest('a, button, input, textarea, select, [contenteditable]')) return;
   if (event.key === 'Home' || event.key === 'End') {
-    if (scrollTween) cancelAnimationFrame(scrollTween);
-    scrollTween = 0;
-    gestureLockUntil = 0;
-    settledStep = event.key === 'Home' ? 0 : storySteps;
+    cancelStep(event.key === 'Home' ? 0 : storySteps);
     return;
   }
   const direction = ['PageDown', 'ArrowDown', ' '].includes(event.key) ? 1
@@ -191,35 +282,22 @@ window.addEventListener('keydown', event => {
 document.addEventListener('click', event => {
   const link = event.target instanceof Element && event.target.closest('a[href^="#"]');
   if (!link) return;
-  if (scrollTween) cancelAnimationFrame(scrollTween);
-  scrollTween = 0;
-  gestureLockUntil = 0;
-  settledStep = link.getAttribute('href') === '#cookies' ? storySteps : 0;
+  cancelStep(link.getAttribute('href') === '#cookies' ? storySteps : 0);
 });
 
 window.addEventListener('scroll', handleScroll, { passive: true });
 window.addEventListener('resize', measure);
-video.addEventListener('loadedmetadata', queueFrame);
-video.addEventListener('seeked', queueFrame);
+video.addEventListener('loadedmetadata', () => {
+  if (settledStep) video.currentTime = chapterTime(settledStep, video.duration - 1 / frameRate);
+  queueFrame();
+});
 video.addEventListener('error', () => story.classList.add('is-unavailable'));
-
-async function loadClip() {
-  try {
-    const response = await fetch(video.dataset.src);
-    if (!response.ok) throw new Error('Cookie clip unavailable');
-    // Buffer the short clip once so frame seeking works on basic static servers.
-    video.src = URL.createObjectURL(await response.blob());
-  } catch {
-    story.classList.add('is-unavailable');
-  }
-}
 
 const resizeObserver = new ResizeObserver(measure);
 resizeObserver.observe(story);
 resizeObserver.observe(hero);
 measure();
 document.fonts.ready.then(measure);
-loadClip();
 
 menuButton.addEventListener('click', () => {
   menu.hidden = !menu.hidden;

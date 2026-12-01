@@ -8,8 +8,8 @@
     <title>Cookiez’Annou — Cookies généreux</title>
     <link rel="preload" href="assets/bricolage.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/cookie-hero-v2-poster.webp" as="image" fetchpriority="high" />
-    <link rel="stylesheet" href="style.css?v=20261201-7" />
-    <script src="app.js?v=20261201-7" defer></script>
+    <link rel="stylesheet" href="style.css?v=20261201-8" />
+    <script src="app.js?v=20261201-9" defer></script>
   </head>
   <body>
     <div class="announcement">Livraison offerte dès 40 DT</div>
@@ -35,8 +35,10 @@
       <div class="hero-story" id="animation">
         <section class="hero" aria-labelledby="hero-title">
           <div class="hero-media" aria-hidden="true">
-            <video id="cookie-video" data-src="assets/cookie-hero-v2-60.mp4" poster="assets/cookie-hero-v2-poster.webp"
+            <video id="cookie-video" class="is-active" src="assets/cookie-hero-forward.mp4" poster="assets/cookie-hero-v2-poster.webp"
               width="720" height="1280" preload="auto" muted playsinline></video>
+            <video id="cookie-reverse" src="assets/cookie-hero-reverse.mp4"
+              width="720" height="1280" preload="metadata" muted playsinline></video>
           </div>
           <h1 id="hero-title"><span class="title-line">Cookies</span> <span class="title-line">généreux.</span> <span class="title-line title-line--accent">Vraiment</span> <span class="title-line title-line--accent">généreux.</span></h1>
           <p class="hero-tagline"><span>Fondants au cœur,</span> <span>préparés chaque jour</span> <span>et disponibles en retrait</span> <span>ou en livraison à Tunis.</span></p>
